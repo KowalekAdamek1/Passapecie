@@ -1,8 +1,10 @@
 package pl.tompearl.cheats;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.input.KeyInput;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.MathHelper;
 import org.lwjgl.glfw.GLFW;
@@ -52,7 +54,6 @@ public final class TomPearlScreen extends Screen {
         } else if (openAnim < 1f) {
             openAnim = Math.min(1f, openAnim + 0.09f);
         }
-        if (search != null) search.tick();
     }
 
     @Override
@@ -84,7 +85,7 @@ public final class TomPearlScreen extends Screen {
         ctx.drawText(textRenderer, selectedTab.equals("All") ? "All modules" : selectedTab, x + 174, y + 20, TEXT, false);
         ctx.drawText(textRenderer, "Manage your client features", x + 174, y + 32, MUTED, false);
         rounded(ctx, x + 168, y + 45, 205, 26, 7, 0xCC0D0E16);
-        roundedOutline(ctx, x + 168, y + 45, 205, 26, 7, 0x332FFFFFFF);
+        roundedOutline(ctx, x + 168, y + 45, 205, 26, 7, 0x33FFFFFF);
         search.setX(x + 178); search.setY(y + 50); search.setWidth(185);
         ctx.drawText(textRenderer, "ACTIVE", x + 390, y + 53, MUTED, false);
         int activeCount = (int) modules.stream().filter(m -> m.enabled).count();
@@ -123,7 +124,9 @@ public final class TomPearlScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(Click click, boolean doubled) {
+        double mouseX = click.x(), mouseY = click.y();
+        int button = click.button();
         if (button == 0) {
             int y = panelY + (int)((1f - ease(openAnim)) * 18);
             for (int i = 0; i < TABS.length; i++) {
@@ -147,16 +150,17 @@ public final class TomPearlScreen extends Screen {
                 shown++;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double h, double v) {
         scroll = MathHelper.clamp(scroll - (int)(v * 28), 0, 220);
         return true;
     }
-    @Override public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+    @Override public boolean keyPressed(KeyInput input) {
+        int keyCode = input.key();
         if (keyCode == GLFW.GLFW_KEY_ESCAPE || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) { closing = true; return true; }
-        return super.keyPressed(keyCode, scanCode, modifiers);
+        return super.keyPressed(input);
     }
     @Override public boolean shouldPause() { return false; }
 
